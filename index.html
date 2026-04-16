@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drive Access Auditor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface2: #f0f2f5;
+  --border: #e2e6ec;
+  --border2: #cdd3dc;
+  --text: #0f1724;
+  --text-mid: #4a5568;
+  --text-dim: #9aa5b4;
+  --accent: #1a56db;
+  --accent-dim: rgba(26,86,219,0.08);
+  --accent-border: rgba(26,86,219,0.25);
+  --danger: #e53e3e;
+  --danger-dim: rgba(229,62,62,0.08);
+  --danger-border: rgba(229,62,62,0.25);
+  --warning: #d97706;
+  --warning-dim: rgba(217,119,6,0.08);
+  --success: #059669;
+  --success-dim: rgba(5,150,105,0.08);
+  --accruity: #7c3aed;
+  --accruity-dim: rgba(124,58,237,0.08);
+  --accruity-border: rgba(124,58,237,0.25);
+  --font: 'IBM Plex Sans', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* HEADER */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-icon {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 16px;
+}
+
+.header-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.header-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 13px;
+  color: var(--text-mid);
+}
+
+.user-avatar {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* MAIN */
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* SETUP SCREEN */
+.setup-screen {
+  max-width: 520px;
+  margin: 80px auto;
+  text-align: center;
+}
+
+.setup-icon {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, #4285F4, #34A853);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  margin: 0 auto 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.setup-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.setup-desc {
+  font-size: 14px;
+  color: var(--text-mid);
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.setup-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  text-align: left;
+  box-shadow: var(--shadow);
+}
+
+.setup-card-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.setup-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.setup-card-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+}
+
+.input-field {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  margin-top: 8px;
+}
+
+.input-field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.input-field::placeholder { color: var(--text-dim); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: #1647c0; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-google {
+  background: white;
+  color: #3c4043;
+  border: 1px solid var(--border2);
+  font-size: 14px;
+  padding: 11px 22px;
+  box-shadow: var(--shadow);
+  width: 100%;
+  justify-content: center;
+}
+.btn-google:hover { background: #f8f9fa; box-shadow: var(--shadow-md); }
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+.btn-danger:hover { background: #c53030; }
+.btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-mid);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--surface2); }
+
+.btn-sm {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.btn-accruity {
+  background: var(--accruity);
+  color: white;
+}
+.btn-accruity:hover { background: #6d28d9; }
+
+/* SCAN PROGRESS */
+.scan-progress {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+.scan-spinner {
+  width: 48px; height: 48px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.scan-status {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.scan-detail {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* STATS BAR */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+.stat-value.danger { color: var(--danger); }
+.stat-value.accruity { color: var(--accruity); }
+.stat-value.warning { color: var(--warning); }
+
+/* TOOLBAR */
+.toolbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  flex-wrap: wrap;
+}
+
+.toolbar-search {
+  flex: 1;
+  min-width: 200px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px 8px 34px;
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239aa5b4' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 10px center;
+}
+
+.toolbar-search:focus { border-color: var(--accent); }
+
+.select-count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-mid);
+  padding: 6px 12px;
+  background: var(--surface2);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.accruity-banner {
+  background: var(--accruity-dim);
+  border: 1px solid var(--accruity-border);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.accruity-banner-text {
+  flex: 1;
+  font-size: 13px;
+  color: var(--accruity);
+  font-weight: 500;
+}
+
+.accruity-count {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--accruity);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* PEOPLE TABLE */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+.table-header {
+  display: grid;
+  grid-template-columns: 36px 1fr 200px 80px 100px;
+  gap: 0;
+  padding: 10px 16px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.person-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 200px 80px 100px;
+  gap: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  transition: background 0.1s;
+}
+
+.person-row:last-child { border-bottom: none; }
+.person-row:hover { background: var(--surface2); }
+.person-row.selected { background: var(--accent-dim); }
+.person-row.accruity-row { background: var(--accruity-dim); }
+.person-row.accruity-row.selected { background: rgba(124,58,237,0.12); }
+
+.person-checkbox {
+  width: 16px; height: 16px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.person-info { display: flex; align-items: center; gap: 10px; }
+
+.person-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+  flex-shrink: 0;
+}
+
+.person-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.person-email {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.domain-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.domain-accruity {
+  background: var(--accruity-dim);
+  color: var(--accruity);
+  border: 1px solid var(--accruity-border);
+}
+
+.domain-other {
+  background: var(--surface2);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.file-count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-mid);
+  text-align: center;
+}
+
+/* CONFIRM MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  animation: fadein 0.15s ease;
+}
+
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 28px;
+  max-width: 460px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: slideup 0.2s ease;
+}
+
+@keyframes slideup {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-icon {
+  width: 48px; height: 48px;
+  background: var(--danger-dim);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.modal-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.modal-list {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.modal-list-item {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-mid);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-list-item:last-child { border-bottom: none; }
+
+.modal-list-item::before {
+  content: '✕';
+  color: var(--danger);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* RESULT TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-md);
+  z-index: 2000;
+  animation: slidein 0.25s ease;
+  max-width: 360px;
+}
+
+@keyframes slidein {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-dim);
+}
+
+.empty-state-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state-text { font-size: 14px; }
+
+/* DIVIDER */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 24px 0;
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* RESCAN */
+.rescan-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.last-scan {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* TUTORIAL */
+.tut-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.tut-step-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.tut-step-header:hover { background: var(--surface2); }
+
+.tut-step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.tut-step-num.done {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+
+.tut-step-num.done::after { content: '✓'; font-size: 12px; }
+.tut-step-num.done { font-size: 0; }
+
+.tut-step-num.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.tut-step-title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tut-step-chevron {
+  font-size: 11px;
+  color: var(--text-dim);
+  transition: transform 0.2s;
+}
+
+.tut-step-body {
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.tut-instruction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0 12px;
+  flex-wrap: wrap;
+}
+
+.tut-instruction-text {
+  font-size: 13px;
+  color: var(--text-mid);
+  flex: 1;
+}
+
+.tut-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.5;
+}
+
+.tut-callout-step {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.tut-callout code {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--accent);
+}
+
+.tut-done-btn {
+  margin-top: 12px;
+  width: 100%;
+  justify-content: center;
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.tut-done-btn:hover {
+  background: var(--success-dim);
+  border-color: var(--success);
+  color: var(--success);
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-icon">📁</div>
+    <div>
+      <div class="header-title">Drive Access Auditor</div>
+      <div class="header-sub">R.E.M.I. LLC — Google Drive Management</div>
+    </div>
+  </div>
+  <div id="user-zone"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main-content">
+
+  <!-- SETUP SCREEN — Ron's version, Client ID pre-configured -->
+  <div class="setup-screen" id="setup-screen">
+    <div class="setup-icon">📁</div>
+    <div class="setup-title">Drive Access Auditor</div>
+    <div class="setup-desc">Scan your Google Drive, see who has access to your files and folders, and remove people in bulk — including everyone from a specific domain.</div>
+
+    <div class="setup-card" style="margin-top:24px">
+      <div class="setup-card-label">Sign in to get started</div>
+      <div class="setup-card-title">Authenticate with your Google account</div>
+      <div class="setup-card-desc">You'll be prompted to grant access to your Google Drive. Only files you own will be scanned. This tool runs entirely in your browser — nothing is sent to any server.</div>
+      <button class="btn btn-google" id="sign-in-btn" onclick="handleSignIn()" style="margin-top:16px;width:100%;justify-content:center">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Sign in with Google
+      </button>
+    </div>
+
+    <div style="margin-top:12px;font-size:12px;color:var(--text-dim);line-height:1.6;text-align:center">
+      🔒 Your files and credentials never leave your device.
+    </div>
+  </div>
+
+  <!-- AUDIT VIEW (hidden until signed in) -->
+  <div id="audit-view" style="display:none">
+
+    <div class="rescan-bar">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:var(--text)">Access Audit</div>
+        <div class="last-scan" id="last-scan-label">Not yet scanned</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="handleSignOut()">Sign Out</button>
+        <button class="btn btn-primary" id="scan-btn" onclick="startScan()">
+          🔍 Scan My Drive
+        </button>
+      </div>
+    </div>
+
+    <!-- SCAN PROGRESS -->
+    <div class="scan-progress" id="scan-progress" style="display:none">
+      <div class="scan-spinner"></div>
+      <div class="scan-status" id="scan-status">Connecting to Google Drive...</div>
+      <div class="scan-detail" id="scan-detail">Preparing scan</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results-view" style="display:none">
+
+      <!-- Stats -->
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="stat-label">Files Scanned</div>
+          <div class="stat-value" id="stat-files">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">People with Access</div>
+          <div class="stat-value" id="stat-people">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Accruity Domain</div>
+          <div class="stat-value accruity" id="stat-accruity">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Selected to Remove</div>
+          <div class="stat-value danger" id="stat-selected">0</div>
+        </div>
+      </div>
+
+      <!-- Accruity banner -->
+      <div class="accruity-banner" id="accruity-banner" style="display:none">
+        <span style="font-size:18px">⚠️</span>
+        <div class="accruity-banner-text">
+          <strong>@accruity.com accounts detected.</strong> Select all Accruity users below or use the quick-select button to remove them in one action.
+        </div>
+        <span class="accruity-count" id="accruity-count-badge">0</span>
+        <button class="btn btn-accruity btn-sm" onclick="selectAllAccruity()">Select All @accruity.com</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <input class="toolbar-search" id="search-input" type="text" placeholder="Search by name or email..." oninput="filterPeople()" />
+        <button class="btn btn-ghost btn-sm" onclick="selectAll()">Select All</button>
+        <button class="btn btn-ghost btn-sm" onclick="deselectAll()">Deselect All</button>
+        <div class="select-count" id="select-count-label">0 selected</div>
+        <button class="btn btn-danger btn-sm" id="remove-btn" onclick="showConfirmModal()" disabled>
+          🗑 Remove Access
+        </button>
+      </div>
+
+      <!-- People table -->
+      <div class="table-wrap">
+        <div class="table-header">
+          <div></div>
+          <div>Person</div>
+          <div>Domain</div>
+          <div style="text-align:center">Files</div>
+          <div></div>
+        </div>
+        <div id="people-list"></div>
+      </div>
+
+    </div><!-- /results-view -->
+  </div><!-- /audit-view -->
+
+</div><!-- /main -->
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-icon">🗑️</div>
+    <div class="modal-title">Confirm Access Removal</div>
+    <div class="modal-desc">
+      You are about to remove Google Drive access for the following people. This action cannot be undone. They will lose access to all shared files immediately.
+    </div>
+    <div class="modal-list" id="modal-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="executeRemoval()" id="confirm-remove-btn">
+        Remove Access
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+
+// SECURITY: Split scopes — read-only for scanning, write only
+// requested when user actually initiates a removal action.
+// This means Google's consent screen shows the least alarming
+// permission upfront, and write access is only requested when needed.
+const SCOPE_READ  = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.metadata.readonly';
+const SCOPE_WRITE = 'https://www.googleapis.com/auth/drive';
+const DISCOVERY_DOCS = ['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest'];
+
+// SECURITY: Domain lock — tool only works when opened from https://hbrrob.github.io
+const ALLOWED_ORIGIN = 'https://hbrrob.github.io';
+
+let gapiLoaded = false;
+let tokenClient = null;
+let writeTokenClient = null;
+let accessToken = null;
+let allPeople = [];
+let filteredPeople = [];
+let selectedEmails = new Set();
+let totalFilesScanned = 0;
+let hasWriteAccess = false;
+
+// Avatar colors
+const COLORS = ['#1a56db','#7c3aed','#059669','#d97706','#e53e3e','#0891b2','#7c3aed','#db2777'];
+function getColor(email) {
+  let h = 0; for (let c of email) h = (h * 31 + c.charCodeAt(0)) % COLORS.length;
+  return COLORS[h];
+}
+function initials(name, email) {
+  if (name && name !== email) {
+    const parts = name.split(' ');
+    return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name[0].toUpperCase();
+  }
+  return email[0].toUpperCase();
+}
+
+// ============================================================
+// ORIGIN LOCK — block if opened from wrong location
+// ============================================================
+function checkOrigin() {
+  // Allow localhost for testing
+  const currentOrigin = window.location.origin;
+  if (currentOrigin === 'http://localhost' || currentOrigin === 'http://127.0.0.1') return true;
+  return currentOrigin === ALLOWED_ORIGIN;
+}
+
+// ============================================================
+// GAPI SETUP
+// ============================================================
+function loadGapi() {
+  return new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = 'https://apis.google.com/js/api.js';
+    script.onload = () => {
+      gapi.load('client', async () => {
+        await gapi.client.init({
+          discoveryDocs: DISCOVERY_DOCS,
+        });
+        gapiLoaded = true;
+        resolve();
+      });
+    };
+    document.body.appendChild(script);
+  });
+}
+
+function loadGsi() {
+  return new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.onload = resolve;
+    document.body.appendChild(script);
+  });
+}
+
+// ============================================================
+// HARDCODED CLIENT ID — replace YOUR_CLIENT_ID_HERE with the
+// actual OAuth Client ID from Google Cloud Console
+// ============================================================
+const GOOGLE_CLIENT_ID = '315213780526-ir059q3dspp8bh2bbajv40s24v4d1htp.apps.googleusercontent.com';
+
+async function handleSignIn() {
+  // Origin check
+  if (!checkOrigin()) {
+    showToast('This tool can only be used from its authorized URL.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('sign-in-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div style="width:16px;height:16px;border:2px solid #ccc;border-top-color:#333;border-radius:50%;animation:spin 0.6s linear infinite;display:inline-block;margin-right:8px"></div> Connecting...';
+
+  try {
+    await Promise.all([loadGapi(), loadGsi()]);
+
+    // Request read-only scope first — least privilege for scanning
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: SCOPE_READ,
+      callback: async (resp) => {
+        if (resp.error) {
+          showToast('Sign in failed: ' + resp.error, 'error');
+          btn.disabled = false;
+          btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg> Sign in with Google';
+          return;
+        }
+        accessToken = resp.access_token;
+        hasWriteAccess = false;
+        gapi.client.setToken({ access_token: accessToken });
+        onSignedIn();
+      }
+    });
+    tokenClient.requestAccessToken();
+  } catch(e) {
+    showToast('Error connecting to Google. Please try again.', 'error');
+    btn.disabled = false;
+  }
+}
+
+// Request write scope only when user actually clicks Remove
+// This way Google only asks for elevated permission at the moment it's needed
+function requestWriteAccess(onGranted) {
+  writeTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: SCOPE_WRITE,
+    callback: async (resp) => {
+      if (resp.error) {
+        showToast('Write access denied — cannot remove permissions.', 'error');
+        return;
+      }
+      accessToken = resp.access_token;
+      hasWriteAccess = true;
+      gapi.client.setToken({ access_token: accessToken });
+      onGranted();
+    }
+  });
+  writeTokenClient.requestAccessToken();
+}
+
+async function onSignedIn() {
+  // Get user info
+  try {
+    const resp = await gapi.client.request({ path: 'https://www.googleapis.com/oauth2/v2/userinfo' });
+    const user = resp.result;
+    document.getElementById('user-zone').innerHTML = `
+      <div class="user-chip">
+        <div class="user-avatar">${initials(user.name, user.email)}</div>
+        <span>${user.email}</span>
+      </div>`;
+  } catch(e) {}
+
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('audit-view').style.display = 'block';
+}
+
+function handleSignOut() {
+  accessToken = null;
+  allPeople = [];
+  selectedEmails = new Set();
+  document.getElementById('setup-screen').style.display = 'block';
+  document.getElementById('audit-view').style.display = 'none';
+  document.getElementById('results-view').style.display = 'none';
+  document.getElementById('scan-progress').style.display = 'none';
+  document.getElementById('user-zone').innerHTML = '';
+}
+
+// ============================================================
+// SCAN
+// ============================================================
+async function startScan() {
+  document.getElementById('scan-btn').disabled = true;
+  document.getElementById('scan-progress').style.display = 'block';
+  document.getElementById('results-view').style.display = 'none';
+
+  allPeople = [];
+  totalFilesScanned = 0;
+  const peopleMap = {}; // email -> person data
+
+  try {
+    setScanStatus('Fetching files from Google Drive...', 'Starting up');
+    setProgress(5);
+
+    let pageToken = null;
+    let filesBatch = [];
+    let page = 0;
+
+    // Fetch all files owned by user
+    do {
+      const params = {
+        q: "'me' in owners",
+        fields: 'nextPageToken,files(id,name,mimeType,permissions)',
+        pageSize: 100,
+        includeItemsFromAllDrives: false,
+        supportsAllDrives: false,
+      };
+      if (pageToken) params.pageToken = pageToken;
+
+      const resp = await gapi.client.drive.files.list(params);
+      const data = resp.result;
+      filesBatch = filesBatch.concat(data.files || []);
+      pageToken = data.nextPageToken;
+      page++;
+
+      setScanStatus(`Scanning files...`, `Found ${filesBatch.length} files so far`);
+      setProgress(Math.min(5 + page * 8, 70));
+
+    } while (pageToken);
+
+    totalFilesScanned = filesBatch.length;
+    setScanStatus('Analyzing permissions...', `Processing ${totalFilesScanned} files`);
+
+    // Build people map from permissions
+    let processed = 0;
+    for (const file of filesBatch) {
+      const perms = file.permissions || [];
+      for (const perm of perms) {
+        if (perm.type !== 'user') continue;
+        if (perm.role === 'owner') continue; // skip self
+        const email = perm.emailAddress;
+        if (!email) continue;
+
+        if (!peopleMap[email]) {
+          const domain = email.includes('@') ? email.split('@')[1] : 'unknown';
+          peopleMap[email] = {
+            email,
+            name: perm.displayName || email,
+            domain,
+            fileCount: 0,
+            permissions: [], // [{fileId, permId, fileName}]
+            color: getColor(email),
+          };
+        }
+        peopleMap[email].fileCount++;
+        peopleMap[email].permissions.push({
+          fileId: file.id,
+          permId: perm.id,
+          fileName: file.name,
+        });
+      }
+      processed++;
+      if (processed % 20 === 0) {
+        setProgress(70 + Math.round((processed / totalFilesScanned) * 25));
+        setScanStatus('Analyzing permissions...', `Processed ${processed} of ${totalFilesScanned} files`);
+      }
+    }
+
+    allPeople = Object.values(peopleMap).sort((a, b) => {
+      // Accruity first
+      if (a.domain === 'accruity.com' && b.domain !== 'accruity.com') return -1;
+      if (b.domain === 'accruity.com' && a.domain !== 'accruity.com') return 1;
+      return b.fileCount - a.fileCount;
+    });
+
+    setProgress(100);
+    setScanStatus('Scan complete!', `${totalFilesScanned} files · ${allPeople.length} people`);
+
+    setTimeout(() => {
+      document.getElementById('scan-progress').style.display = 'none';
+      renderResults();
+      document.getElementById('last-scan-label').textContent = 'Last scanned: ' + new Date().toLocaleString();
+      document.getElementById('scan-btn').disabled = false;
+      document.getElementById('scan-btn').textContent = '🔄 Re-scan';
+    }, 600);
+
+  } catch(e) {
+    showToast('Scan failed: ' + (e.result?.error?.message || e.message || 'Unknown error'), 'error');
+    document.getElementById('scan-progress').style.display = 'none';
+    document.getElementById('scan-btn').disabled = false;
+  }
+}
+
+function setScanStatus(status, detail) {
+  document.getElementById('scan-status').textContent = status;
+  document.getElementById('scan-detail').textContent = detail;
+}
+
+function setProgress(pct) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderResults() {
+  filteredPeople = [...allPeople];
+  selectedEmails = new Set();
+
+  const accruityCount = allPeople.filter(p => p.domain === 'accruity.com').length;
+
+  document.getElementById('stat-files').textContent = totalFilesScanned.toLocaleString();
+  document.getElementById('stat-people').textContent = allPeople.length;
+  document.getElementById('stat-accruity').textContent = accruityCount;
+  document.getElementById('stat-selected').textContent = '0';
+
+  const banner = document.getElementById('accruity-banner');
+  if (accruityCount > 0) {
+    banner.style.display = 'flex';
+    document.getElementById('accruity-count-badge').textContent = accruityCount;
+  } else {
+    banner.style.display = 'none';
+  }
+
+  renderPeopleList();
+  document.getElementById('results-view').style.display = 'block';
+}
+
+function renderPeopleList() {
+  const list = document.getElementById('people-list');
+
+  if (filteredPeople.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-text">No shared access found — or no results match your search.</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filteredPeople.map(p => {
+    const isAccruity = p.domain === 'accruity.com';
+    const isSelected = selectedEmails.has(p.email);
+    const rowClass = `person-row${isSelected ? ' selected' : ''}${isAccruity ? ' accruity-row' : ''}`;
+    const domainClass = isAccruity ? 'domain-accruity' : 'domain-other';
+    return `
+    <div class="${rowClass}" id="row-${CSS.escape(p.email)}">
+      <input type="checkbox" class="person-checkbox"
+        ${isSelected ? 'checked' : ''}
+        onchange="togglePerson('${p.email}', this.checked)" />
+      <div class="person-info">
+        <div class="person-avatar" style="background:${p.color}">${initials(p.name, p.email)}</div>
+        <div>
+          <div class="person-name">${p.name !== p.email ? p.name : ''}</div>
+          <div class="person-email">${p.email}</div>
+        </div>
+      </div>
+      <div><span class="domain-badge ${domainClass}">@${p.domain}</span></div>
+      <div class="file-count">${p.fileCount}</div>
+      <div>
+        <button class="btn btn-ghost btn-sm" onclick="togglePerson('${p.email}', ${!isSelected}); document.querySelector('#row-${CSS.escape(p.email)} .person-checkbox').checked = ${!isSelected}">
+          ${isSelected ? 'Deselect' : 'Select'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterPeople() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  filteredPeople = q
+    ? allPeople.filter(p => p.email.toLowerCase().includes(q) || p.name.toLowerCase().includes(q))
+    : [...allPeople];
+  renderPeopleList();
+}
+
+function togglePerson(email, checked) {
+  if (checked) selectedEmails.add(email);
+  else selectedEmails.delete(email);
+  updateSelectionUI();
+  // Update row class
+  const row = document.getElementById('row-' + CSS.escape(email));
+  if (row) {
+    if (checked) row.classList.add('selected');
+    else row.classList.remove('selected');
+    const cb = row.querySelector('.person-checkbox');
+    if (cb) cb.checked = checked;
+    const btn = row.querySelector('.btn-ghost');
+    if (btn) btn.textContent = checked ? 'Deselect' : 'Select';
+  }
+}
+
+function selectAll() {
+  filteredPeople.forEach(p => selectedEmails.add(p.email));
+  updateSelectionUI();
+  renderPeopleList();
+}
+
+function deselectAll() {
+  selectedEmails.clear();
+  updateSelectionUI();
+  renderPeopleList();
+}
+
+function selectAllAccruity() {
+  allPeople.filter(p => p.domain === 'accruity.com').forEach(p => selectedEmails.add(p.email));
+  updateSelectionUI();
+  renderPeopleList();
+}
+
+function updateSelectionUI() {
+  const count = selectedEmails.size;
+  document.getElementById('stat-selected').textContent = count;
+  document.getElementById('select-count-label').textContent = `${count} selected`;
+  document.getElementById('remove-btn').disabled = count === 0;
+}
+
+// ============================================================
+// CONFIRM MODAL
+// ============================================================
+function showConfirmModal() {
+  if (selectedEmails.size === 0) return;
+  const list = document.getElementById('modal-list');
+  list.innerHTML = [...selectedEmails].map(email => {
+    const p = allPeople.find(x => x.email === email);
+    return `<div class="modal-list-item">${email} &nbsp;<span style="color:var(--text-dim)">(${p?.fileCount || 0} files)</span></div>`;
+  }).join('');
+  document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('confirm-modal').style.display = 'none';
+}
+
+// ============================================================
+// EXECUTE REMOVAL
+// ============================================================
+async function executeRemoval() {
+  const btn = document.getElementById('confirm-remove-btn');
+  btn.disabled = true;
+  btn.textContent = 'Requesting write access...';
+
+  // If we don't have write access yet, request it first
+  if (!hasWriteAccess) {
+    closeModal();
+    showToast('Google will ask for permission to remove access. Please approve it.', '');
+    requestWriteAccess(() => {
+      // Write access granted — re-show modal and proceed
+      document.getElementById('confirm-modal').style.display = 'flex';
+      btn.disabled = false;
+      btn.textContent = 'Remove Access';
+      doRemoval();
+    });
+    return;
+  }
+
+  doRemoval();
+}
+
+async function doRemoval() {
+  const btn = document.getElementById('confirm-remove-btn');
+  btn.disabled = true;
+  btn.textContent = 'Removing...';
+
+  const toRemove = [...selectedEmails];
+  let successCount = 0;
+  let errorCount = 0;
+
+  for (const email of toRemove) {
+    const person = allPeople.find(p => p.email === email);
+    if (!person) continue;
+
+    for (const perm of person.permissions) {
+      try {
+        await gapi.client.drive.permissions.delete({
+          fileId: perm.fileId,
+          permissionId: perm.permId,
+          supportsAllDrives: false,
+        });
+        successCount++;
+      } catch(e) {
+        errorCount++;
+      }
+    }
+  }
+
+  // Remove from allPeople
+  allPeople = allPeople.filter(p => !selectedEmails.has(p.email));
+  selectedEmails.clear();
+  closeModal();
+  btn.disabled = false;
+  btn.textContent = 'Remove Access';
+
+  // Update stats
+  document.getElementById('stat-people').textContent = allPeople.length;
+  document.getElementById('stat-selected').textContent = '0';
+  document.getElementById('select-count-label').textContent = '0 selected';
+  document.getElementById('remove-btn').disabled = true;
+
+  const accruityCount = allPeople.filter(p => p.domain === 'accruity.com').length;
+  document.getElementById('stat-accruity').textContent = accruityCount;
+  if (accruityCount === 0) document.getElementById('accruity-banner').style.display = 'none';
+  else document.getElementById('accruity-count-badge').textContent = accruityCount;
+
+  renderPeopleList();
+
+  if (errorCount === 0) {
+    showToast(`✅ Access removed for ${toRemove.length} ${toRemove.length === 1 ? 'person' : 'people'}.`, 'success');
+  } else {
+    showToast(`Removed ${successCount} permissions. ${errorCount} could not be removed (files may have been deleted).`);
+  }
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type = '') {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+// ============================================================
+// TUTORIAL
+// ============================================================
+let currentStep = 1;
+
+function toggleStep(num) {
+  const body = document.getElementById('body-' + num);
+  const chev = document.getElementById('chev-' + num);
+  const numEl = document.getElementById('num-' + num);
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  chev.textContent = isOpen ? '▶' : '▼';
+  if (!isOpen) numEl.classList.add('active');
+}
+
+function markDone(num) {
+  // Mark current step done
+  const numEl = document.getElementById('num-' + num);
+  numEl.classList.remove('active');
+  numEl.classList.add('done');
+  // Close current body
+  document.getElementById('body-' + num).style.display = 'none';
+  document.getElementById('chev-' + num).textContent = '▶';
+  // Open next step
+  const next = num + 1;
+  if (next <= 5) {
+    const nextBody = document.getElementById('body-' + next);
+    const nextChev = document.getElementById('chev-' + next);
+    const nextNum = document.getElementById('num-' + next);
+    nextBody.style.display = 'block';
+    nextChev.textContent = '▼';
+    nextNum.classList.add('active');
+    // Scroll into view
+    document.getElementById('tut-' + next).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function skipToSignIn() {
+  // Collapse all steps, jump to step 5
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('body-' + i).style.display = 'none';
+    document.getElementById('chev-' + i).textContent = '▶';
+  }
+  const body5 = document.getElementById('body-5');
+  const chev5 = document.getElementById('chev-5');
+  const num5 = document.getElementById('num-5');
+  body5.style.display = 'block';
+  chev5.textContent = '▼';
+  num5.classList.add('active');
+  document.getElementById('tut-5').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Client ID is hardcoded — no localStorage needed for setup
+</script>
+</body>
+</html>
